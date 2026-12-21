@@ -213,7 +213,7 @@ func (r *OAPServerReconciler) ConfigStorage(s *operatorv1alpha1.Storage, o *oper
 	if tls {
 		SwStorageEsHTTPProtocol = "https"
 		SwStorageEsSslJksPath = "/skywalking/p12/storage.p12"
-		SwStorageEsClusterNodes = "skywalking-storage"
+		SwStorageEsClusterNodes = tlsStorageName
 	} else {
 		SwStorageEsClusterNodes = s.Name + "-" + s.Spec.Type
 	}
