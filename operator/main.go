@@ -34,7 +34,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/webhook"
 
 	operatorv1alpha1 "github.com/apache/skywalking-swck/operator/apis/operator/v1alpha1"
-	operatorcontroller "github.com/apache/skywalking-swck/operator/controllers/operator"
 	operatorcontrollers "github.com/apache/skywalking-swck/operator/controllers/operator"
 	"github.com/apache/skywalking-swck/operator/pkg/config"
 	"github.com/apache/skywalking-swck/operator/pkg/operator/injector"
@@ -84,7 +83,7 @@ func main() {
 		setupLog.Error(err, "unable to start manager")
 		os.Exit(1)
 	}
-	if err = (&operatorcontroller.OAPServerReconciler{
+	if err = (&operatorcontrollers.OAPServerReconciler{
 		Client:   mgr.GetClient(),
 		Scheme:   mgr.GetScheme(),
 		FileRepo: manifests.NewRepo("oapserver"),
@@ -93,7 +92,7 @@ func main() {
 		setupLog.Error(err, "unable to create controller", "controller", "OAPServer")
 		os.Exit(1)
 	}
-	if err = (&operatorcontroller.UIReconciler{
+	if err = (&operatorcontrollers.UIReconciler{
 		Client:   mgr.GetClient(),
 		Scheme:   mgr.GetScheme(),
 		FileRepo: manifests.NewRepo("ui"),
@@ -102,7 +101,7 @@ func main() {
 		setupLog.Error(err, "unable to create controller", "controller", "UI")
 		os.Exit(1)
 	}
-	if err = (&operatorcontroller.FetcherReconciler{
+	if err = (&operatorcontrollers.FetcherReconciler{
 		Client:   mgr.GetClient(),
 		Scheme:   mgr.GetScheme(),
 		FileRepo: manifests.NewRepo("fetcher"),
@@ -111,7 +110,7 @@ func main() {
 		setupLog.Error(err, "unable to create controller", "controller", "Fetcher")
 		os.Exit(1)
 	}
-	if err = (&operatorcontroller.StorageReconciler{
+	if err = (&operatorcontrollers.StorageReconciler{
 		Client:     mgr.GetClient(),
 		Scheme:     mgr.GetScheme(),
 		FileRepo:   manifests.NewRepo("storage"),
@@ -121,7 +120,7 @@ func main() {
 		setupLog.Error(err, "unable to create controller", "controller", "Storage")
 		os.Exit(1)
 	}
-	if err = (&operatorcontroller.JavaAgentReconciler{
+	if err = (&operatorcontrollers.JavaAgentReconciler{
 		Client:   mgr.GetClient(),
 		Scheme:   mgr.GetScheme(),
 		FileRepo: manifests.NewRepo("injector"),

@@ -13,38 +13,45 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+version: "2"
 linters:
   enable:
-    - errcheck
     - goconst
-    - revive
-    - ineffassign
     - lll
     - misspell
-    - unconvert
-    - govet
-    - goimports
     - prealloc
-    - unused
-    - staticcheck
-    - gosimple
-    - megacheck
-  disable:
-    - interfacer
-linters-settings:
-  lll:
-    line-length: 170
-  goconst:
-    min-occurrences: 4
-  govet:
-    check-shadowing: true
-run:
-  deadline: 10m
-  skip-dirs:
-    - config
-    - docs
-    - dist
-issues:
-  exclude:
-    - 'SA1019: Package github.com/golang/protobuf/proto is deprecated: Use the "google.golang.org/protobuf/proto" package instead.'
-    - 'SA1019: Package github.com/golang/protobuf/jsonpb is deprecated: Use the "google.golang.org/protobuf/encoding/protojson" package instead.'
+    - revive
+    - unconvert
+  settings:
+    goconst:
+      min-occurrences: 4
+    govet:
+      enable:
+        - shadow
+    lll:
+      line-length: 170
+    staticcheck:
+      # The defaults, plus QF1008: selecting through an embedded field, such as r.Client.Get, is kept for clarity.
+      checks: ["all", "-ST1000", "-ST1003", "-ST1016", "-ST1020", "-ST1021", "-ST1022", "-QF1008"]
+  exclusions:
+    presets:
+      - comments
+      - common-false-positives
+      - legacy
+      - std-error-handling
+    rules:
+      - path: _test\.go
+        linters:
+          - goconst
+    paths:
+      - config
+      - docs
+      - dist
+formatters:
+  enable:
+    - goimports
+  exclusions:
+    paths:
+      - config
+      - docs
+      - dist

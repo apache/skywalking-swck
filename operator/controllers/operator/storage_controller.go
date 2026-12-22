@@ -52,6 +52,9 @@ import (
 	"github.com/apache/skywalking-swck/operator/pkg/kubernetes"
 )
 
+// tlsStorageName names the Service, the certificate Secret and its CommonName of a TLS-enabled Storage.
+const tlsStorageName = "skywalking-storage"
+
 // StorageReconciler reconciles a Storage object
 type StorageReconciler struct {
 	client.Client
@@ -197,7 +200,7 @@ func (r *StorageReconciler) checkSecurity(s *operatorv1alpha1.Storage) {
 		}
 	}
 	if tls {
-		s.Spec.ServiceName = "skywalking-storage"
+		s.Spec.ServiceName = tlsStorageName
 	} else {
 		s.Spec.ServiceName = s.Name + "-" + s.Spec.Type
 	}
@@ -227,7 +230,7 @@ func (r *StorageReconciler) createCert(ctx context.Context, log logr.Logger, s *
 	if err != nil {
 		return
 	}
-	existSecret, err := clientset.CoreV1().Secrets(s.Namespace).Get(ctx, "skywalking-storage", metav1.GetOptions{})
+	existSecret, err := clientset.CoreV1().Secrets(s.Namespace).Get(ctx, tlsStorageName, metav1.GetOptions{})
 	if err != nil && !apierrors.IsNotFound(err) {
 		log.Info("fail get skywalking-storage secret")
 		return
@@ -250,7 +253,7 @@ func (r *StorageReconciler) createCert(ctx context.Context, log logr.Logger, s *
 		return
 	}
 	subj := pkix.Name{
-		CommonName:         "skywalking-storage",
+		CommonName:         tlsStorageName,
 		Country:            []string{"CN"},
 		Province:           []string{"ZJ"},
 		Locality:           []string{"HZ"},
@@ -359,7 +362,7 @@ func (r *StorageReconciler) createCert(ctx context.Context, log logr.Logger, s *
 		log.Info("fail encode pkcs12")
 		return
 	}
-	err = clientset.CoreV1().Secrets(s.Namespace).Delete(ctx, "skywalking-storage", metav1.DeleteOptions{})
+	err = clientset.CoreV1().Secrets(s.Namespace).Delete(ctx, tlsStorageName, metav1.DeleteOptions{})
 	if err != nil && !apierrors.IsNotFound(err) {
 		log.Info("fail delete secret skywalking-storage")
 		return
@@ -372,7 +375,7 @@ func (r *StorageReconciler) createCert(ctx context.Context, log logr.Logger, s *
 			APIVersion: "v1",
 		},
 		ObjectMeta: metav1.ObjectMeta{
-			Name:      "skywalking-storage",
+			Name:      tlsStorageName,
 			Namespace: s.Namespace,
 		},
 		Data: data,
