@@ -10,6 +10,7 @@
 - Pack the source and binary release tarballs with GNU tar on Linux. The 0.11.0 tarballs were packed on macOS, and about half of their entries are AppleDouble `._*` files (613 of 1,240 in the source tarball, 191 of 382 in the binary), which GNU tar on Linux unpacks as stray files while warning about their extended-attribute headers.
 
 #### Chores
+- Require Kubernetes 1.23+ (was 1.21+), the first release that serves `autoscaling/v2`, which the satellite HPA sample now uses since `autoscaling/v2beta2` was removed in 1.26. The chart's `kubeVersion` and the docs say so, the e2e HPA manifests use `autoscaling/v2` too, and the e2e cluster moves from `kindest/node:v1.21.10` to `v1.35.0`, the default of the kind release `skywalking-infra-e2e` uses; the banyandb case now removes the `control-plane` taint, as `master` is gone since 1.24.
 - Bump `go.etcd.io/etcd/client/pkg/v3` (with `api/v3` and `client/v3`) to v3.5.35 in the adapter to fix GO-2026-6107, and `golang.org/x/net` to v0.62.0 in the adapter and the operator to fix GO-2026-6860 and GO-2026-6866.
 - Build the adapter and operator images with `golang:1.26.11` instead of `golang:1.26.3`, fixing the Go standard library vulnerabilities that govulncheck reports as reachable from both binaries (including GO-2026-6859, GO-2026-6809 and the go1.26.9 net/http and crypto/tls fixes).
 - Bump `golang.org/x/crypto` to v0.59.0 in the adapter and the operator to fix GO-2026-5932.
