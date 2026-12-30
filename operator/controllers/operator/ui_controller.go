@@ -35,7 +35,6 @@ import (
 	runtimelog "sigs.k8s.io/controller-runtime/pkg/log"
 
 	operatorv1alpha1 "github.com/apache/skywalking-swck/operator/apis/operator/v1alpha1"
-	uiv1alpha1 "github.com/apache/skywalking-swck/operator/apis/operator/v1alpha1"
 	"github.com/apache/skywalking-swck/operator/pkg/kubernetes"
 )
 
@@ -57,7 +56,7 @@ func (r *UIReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Re
 	log := runtimelog.FromContext(ctx)
 	log.Info("=====================ui reconcile started================================")
 
-	ui := uiv1alpha1.UI{}
+	ui := operatorv1alpha1.UI{}
 	if err := r.Client.Get(ctx, req.NamespacedName, &ui); err != nil {
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}
@@ -69,7 +68,7 @@ func (r *UIReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Re
 	// Booster Deployment into a shape its image cannot serve and take the UI down. Leave it
 	// exactly as it is and say why; the operator is not the right place to migrate it, and an
 	// untouched workload keeps serving until someone does.
-	if ui.Spec.Kind != "" && ui.Spec.Kind != uiv1alpha1.UIKindHorizon {
+	if ui.Spec.Kind != "" && ui.Spec.Kind != operatorv1alpha1.UIKindHorizon {
 		log.Info("refusing to reconcile a UI whose kind is no longer supported; its workload is "+
 			"left untouched", "kind", ui.Spec.Kind, "name", ui.Name)
 		r.Recorder.Eventf(&ui, nil, core.EventTypeWarning, "UnsupportedKind", "Skipped",
@@ -89,7 +88,7 @@ func (r *UIReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Re
 		Client:   r.Client,
 		FileRepo: r.FileRepo,
 		CR:       &ui,
-		GVK:      uiv1alpha1.GroupVersion.WithKind("UI"),
+		GVK:      operatorv1alpha1.GroupVersion.WithKind("UI"),
 		Recorder: r.Recorder,
 	}
 	if err := app.ApplyAll(ctx, ff, log); err != nil {
@@ -103,8 +102,8 @@ func (r *UIReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Re
 	return ctrl.Result{RequeueAfter: schedDuration}, nil
 }
 
-func (r *UIReconciler) checkState(ctx context.Context, log logr.Logger, ui *uiv1alpha1.UI) error {
-	overlay := uiv1alpha1.UIStatus{}
+func (r *UIReconciler) checkState(ctx context.Context, log logr.Logger, ui *operatorv1alpha1.UI) error {
+	overlay := operatorv1alpha1.UIStatus{}
 	deployment := apps.Deployment{}
 	errCol := new(kubernetes.ErrorCollector)
 	if err := r.Client.Get(ctx, client.ObjectKey{Namespace: ui.Namespace, Name: ui.Name + "-ui"}, &deployment); err != nil && !apierrors.IsNotFound(err) {
@@ -134,7 +133,7 @@ func (r *UIReconciler) checkState(ctx context.Context, log logr.Logger, ui *uiv1
 	}
 	ui.Status = overlay
 	ui.Kind = "UI"
-	if err := kubernetes.ApplyOverlay(ui, &uiv1alpha1.UI{Status: overlay}); err != nil {
+	if err := kubernetes.ApplyOverlay(ui, &operatorv1alpha1.UI{Status: overlay}); err != nil {
 		errCol.Collect(fmt.Errorf("failed to apply overlay: %w", err))
 		return errCol.Error()
 	}
@@ -146,7 +145,7 @@ func (r *UIReconciler) checkState(ctx context.Context, log logr.Logger, ui *uiv1
 	return errCol.Error()
 }
 
-func (r *UIReconciler) updateStatus(ctx context.Context, ui *uiv1alpha1.UI,
+func (r *UIReconciler) updateStatus(ctx context.Context, ui *operatorv1alpha1.UI,
 	overlay operatorv1alpha1.UIStatus, errCol *kubernetes.ErrorCollector) error {
 	// avoid resource conflict
 	return retry.RetryOnConflict(retry.DefaultBackoff, func() error {
@@ -167,7 +166,7 @@ func (r *UIReconciler) updateStatus(ctx context.Context, ui *uiv1alpha1.UI,
 
 func (r *UIReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&uiv1alpha1.UI{}).
+		For(&operatorv1alpha1.UI{}).
 		Owns(&apps.Deployment{}).
 		Owns(&core.Service{}).
 		Owns(&core.ConfigMap{}).

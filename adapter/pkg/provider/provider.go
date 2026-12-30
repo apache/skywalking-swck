@@ -216,14 +216,15 @@ func (p *externalMetricsProvider) GetExternalMetric(_ context.Context, namespace
 		Entity: entity,
 	}
 	var metricsValues swctlapi.MetricsValues
-	if md.Type == swctlapi.MetricsTypeRegularValue {
+	switch md.Type {
+	case swctlapi.MetricsTypeRegularValue:
 		var err error
 		metricsValues, err = metrics.LinearIntValues(p.ctx, condition, duration)
 		if err != nil {
 			return nil, apierr.NewInternalError(fmt.Errorf("unable to fetch metrics: %v", err))
 		}
 		klog.V(4).Infof("Linear request{condition:%s, duration:%s}  response %s", display(condition), display(duration), display(metricsValues))
-	} else if md.Type == swctlapi.MetricsTypeLabeledValue {
+	case swctlapi.MetricsTypeLabeledValue:
 		if *label.val == "" {
 			klog.Errorf("%s is lack of required label 'label'", md.Name)
 			return nil, apierr.NewBadRequest(fmt.Sprintf("%s is lack of required label 'label'", md.Name))

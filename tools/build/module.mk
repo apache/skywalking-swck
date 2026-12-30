@@ -25,7 +25,7 @@ include $(root_dir)/tools/build/base.mk
 
 CONTROLLER_GEN_VERSION := v0.19.0
 KUSTOMIZE_VERSION := v4.5.6
-GOLANGCI_LINT_VERSION := v1.63.4
+GOLANGCI_LINT_VERSION := v2.16.0
 
 ##@ Code quality and integrity
 
@@ -78,7 +78,7 @@ goimports: ## Download goimports locally if necessary.
 GOLANGCILINT= $(tool_bin)/golangci-lint
 .PHONY: golangci-lint
 golangci-lint: ## Download golangci-lint locally if necessary.
-	$(call go-install-tool,$(GOLANGCILINT),github.com/golangci/golangci-lint/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION))
+	$(call go-install-tool,$(GOLANGCILINT),github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION))
 	
 
 .PHONY: dependency-check

@@ -32,7 +32,6 @@ import (
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	runtimelog "sigs.k8s.io/controller-runtime/pkg/log"
 
-	"github.com/apache/skywalking-swck/operator/apis/operator/v1alpha1"
 	operatorv1alpha1 "github.com/apache/skywalking-swck/operator/apis/operator/v1alpha1"
 	"github.com/apache/skywalking-swck/operator/pkg/kubernetes"
 )
@@ -55,7 +54,7 @@ func (r *BanyanDBReconciler) Reconcile(ctx context.Context, req ctrl.Request) (c
 	log := runtimelog.FromContext(ctx)
 	log.Info("=====================reconcile started================================")
 
-	var banyanDB v1alpha1.BanyanDB
+	var banyanDB operatorv1alpha1.BanyanDB
 	if err := r.Get(ctx, req.NamespacedName, &banyanDB); err != nil {
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}

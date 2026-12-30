@@ -43,7 +43,7 @@ const (
 )
 
 func (f *FetcherSpec) GetType() []string {
-	result := make([]string, len(f.Type))
+	result := make([]string, 0, len(f.Type))
 	for _, t := range f.Type {
 		result = append(result, string(t))
 	}
