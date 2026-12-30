@@ -50,7 +50,7 @@ setup:
         kubectl label nodes kind-control-plane storage=banyandb
     - name: remove taint on control plane and enable shedule
       command: |
-        kubectl taint nodes kind-control-plane node-role.kubernetes.io/master-
+        kubectl taint nodes kind-control-plane node-role.kubernetes.io/control-plane-
     - name: setup banyandb
       command: |
         envsubst "$E2E_IMAGES" < test/e2e/deploy-banyandb.yaml | kubectl apply -f -

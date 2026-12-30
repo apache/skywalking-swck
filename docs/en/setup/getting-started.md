@@ -21,13 +21,13 @@ builds an image for it.
 
 ### Prerequisites
 - [docker](https://docs.docker.com/get-docker/) >= v20.10.6
-- [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/) >= v1.21.0
-- [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) >= v0.20.0
+- [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl/) >= v1.23.0
+- [kind](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) >= v0.31.0
 - [swctl](https://github.com/apache/skywalking-cli?tab=readme-ov-file#install) >= v0.10.0
 
 ### Step1: Create a kubernetes cluster locally using kind
 
-> Note: If you have a kubernetes cluster (> v1.21.10) already, you can skip this step.
+> Note: If you have a kubernetes cluster (>= v1.23) already, you can skip this step.
 
 Here we create a kubernetes cluster with 1 control-plane node and 1 worker nodes.
 
@@ -37,9 +37,9 @@ kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
 - role: control-plane
-  image: kindest/node:v1.21.10
+  image: kindest/node:v1.35.0
 - role: worker
-  image: kindest/node:v1.21.10
+  image: kindest/node:v1.35.0
 EOF
 ```
 
@@ -48,7 +48,7 @@ EOF
 
 ```shell
 Creating cluster "kind" ...
- ✓ Ensuring node image (kindest/node:v1.21.10) 🖼
+ ✓ Ensuring node image (kindest/node:v1.35.0) 🖼
  ✓ Preparing nodes 📦 📦
  ✓ Writing configuration 📜
  ✓ Starting control-plane 🕹️

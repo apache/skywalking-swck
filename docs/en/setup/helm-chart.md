@@ -27,7 +27,7 @@ builds an image for it.
 
 ## Prerequisites
 
-* Kubernetes 1.21+
+* Kubernetes 1.23+
 * Helm 3.8+ (OCI registry support went GA in 3.8)
 * **cert-manager**, unless you turn the webhooks off. The operator's admission webhooks and the
   Java agent injector are served over TLS, and the chart asks cert-manager for the certificate:
